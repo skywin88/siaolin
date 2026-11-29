@@ -1,0 +1,360 @@
+/* ==========================================================================
+   MEOPHIM ADMIN CMS — CLASSIC EDITORIAL THEME (LIGHT & DARK)
+   Zero-animation, high-contrast, scoped strictly under .adm-root
+   ========================================================================== */
+
+.adm-root[data-theme='light'] {
+  --adm-bg: #F6F3EC;
+  --adm-surface: #FFFFFF;
+  --adm-surface-alt: #EFEADF;
+  --adm-border: #D9D2C3;
+  --adm-text: #1F1C17;
+  --adm-text-muted: #6B6457;
+  --adm-accent: #8A6A2F;
+  --adm-accent-soft: #F3EAD6;
+  --adm-accent-secondary: #7A2E2E;
+  --adm-success: #3F6B45;
+  --adm-warning: #9A6B12;
+  --adm-danger: #9B2C2C;
+
+  --adm-accent-fg: #FFFFFF;
+  --adm-hover: #EAE4D6;
+  --adm-input-bg: #FFFFFF;
+  --adm-table-head: #EFEADF;
+  --adm-success-soft: #E9F2EB;
+  --adm-warning-soft: #F8F0DF;
+  --adm-danger-soft: #F9EAEA;
+}
+
+.adm-root[data-theme='dark'] {
+  --adm-bg: #14161B;
+  --adm-surface: #1B1E24;
+  --adm-surface-alt: #22262E;
+  --adm-border: #2E333C;
+  --adm-text: #E6E2D8;
+  --adm-text-muted: #9A968C;
+  --adm-accent: #C9A45C;
+  --adm-accent-soft: #2A251B;
+  --adm-accent-secondary: #C46A6A;
+  --adm-success: #7FB287;
+  --adm-warning: #D9A441;
+  --adm-danger: #E07A7A;
+
+  --adm-accent-fg: #14161B;
+  --adm-hover: #262B35;
+  --adm-input-bg: #14161B;
+  --adm-table-head: #22262E;
+  --adm-success-soft: #1B2820;
+  --adm-warning-soft: #2B2416;
+  --adm-danger-soft: #2C1C1E;
+}
+
+/* Base typography & surfaces */
+.adm-root {
+  background-color: var(--adm-bg);
+  color: var(--adm-text);
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+.adm-root .adm-serif {
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  letter-spacing: -0.01em;
+}
+
+/* Strictly disable ALL animations & transitions inside Admin CMS */
+.adm-root,
+.adm-root *,
+.adm-root *::before,
+.adm-root *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Custom thin scrollbars */
+.adm-root ::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.adm-root ::-webkit-scrollbar-track {
+  background: var(--adm-surface-alt);
+}
+
+.adm-root ::-webkit-scrollbar-thumb {
+  background: var(--adm-border);
+  border-radius: 4px;
+}
+
+.adm-root ::-webkit-scrollbar-thumb:hover {
+  background: var(--adm-text-muted);
+}
+
+/* ==========================================================================
+   CLASSIC FORM CONTROLS & TABLES
+   ========================================================================== */
+
+.adm-root input:not([type='checkbox']):not([type='radio']):not([type='color']):not([type='range']),
+.adm-root select,
+.adm-root textarea {
+  background-color: var(--adm-input-bg) !important;
+  color: var(--adm-text) !important;
+  border-color: var(--adm-border) !important;
+}
+
+.adm-root input::placeholder,
+.adm-root textarea::placeholder {
+  color: var(--adm-text-muted) !important;
+  opacity: 0.78;
+}
+
+.adm-root input:focus,
+.adm-root select:focus,
+.adm-root textarea:focus {
+  border-color: var(--adm-accent) !important;
+  outline: none !important;
+  box-shadow: 0 0 0 2px var(--adm-accent-soft) !important;
+}
+
+.adm-root select option,
+.adm-root select optgroup {
+  background-color: var(--adm-surface) !important;
+  color: var(--adm-text) !important;
+}
+
+.adm-root table thead,
+.adm-root table thead tr {
+  background-color: var(--adm-table-head) !important;
+  color: var(--adm-text-muted) !important;
+}
+
+.adm-root table th {
+  color: var(--adm-text-muted) !important;
+  border-color: var(--adm-border) !important;
+}
+
+.adm-root table td {
+  border-color: var(--adm-border) !important;
+}
+
+.adm-root table tbody tr:hover {
+  background-color: var(--adm-hover) !important;
+}
+
+/* ==========================================================================
+   SCOPED TAILWIND BRIDGE FOR LEGACY DARK ADMIN MODULES (15 MODULES)
+   Automatically adapts hardcoded dark colors to Light & Dark classic tokens
+   ========================================================================== */
+
+/* Legacy dark page & panel backgrounds */
+.adm-root .bg-\[\#06070B\],
+.adm-root .bg-\[\#05060A\],
+.adm-root .bg-\[\#090A10\],
+.adm-root .bg-\[\#090A10\]\/95 {
+  background-color: var(--adm-bg) !important;
+}
+
+.adm-root .bg-\[\#0D0E15\],
+.adm-root .bg-\[\#0d101b\],
+.adm-root .bg-\[\#11131C\],
+.adm-root .bg-\[\#0e1018\],
+.adm-root .bg-\[\#12141f\],
+.adm-root .royal-glass {
+  background-color: var(--adm-surface) !important;
+  background-image: none !important;
+  border-color: var(--adm-border) !important;
+}
+
+.adm-root .bg-gray-950,
+.adm-root .bg-gray-950\/90,
+.adm-root .bg-gray-950\/80,
+.adm-root .bg-gray-950\/60,
+.adm-root .bg-gray-950\/40,
+.adm-root .bg-slate-950,
+.adm-root .bg-black\/40,
+.adm-root .bg-black\/50,
+.adm-root .bg-black\/60 {
+  background-color: var(--adm-surface-alt) !important;
+}
+
+.adm-root .bg-gray-900,
+.adm-root .bg-gray-900\/80,
+.adm-root .bg-gray-900\/70,
+.adm-root .bg-gray-900\/60,
+.adm-root .bg-gray-900\/50,
+.adm-root .bg-gray-900\/40,
+.adm-root .bg-slate-900 {
+  background-color: var(--adm-surface) !important;
+}
+
+.adm-root .bg-gray-800,
+.adm-root .bg-gray-800\/80,
+.adm-root .bg-gray-800\/60,
+.adm-root .bg-white\/5,
+.adm-root .bg-white\/10 {
+  background-color: var(--adm-surface-alt) !important;
+}
+
+.adm-root .hover\:bg-gray-800:hover,
+.adm-root .hover\:bg-gray-800\/80:hover,
+.adm-root .hover\:bg-gray-700:hover,
+.adm-root .hover\:bg-white\/5:hover,
+.adm-root .hover\:bg-white\/10:hover {
+  background-color: var(--adm-hover) !important;
+}
+
+/* Legacy borders */
+.adm-root .border-gray-900,
+.adm-root .border-gray-800,
+.adm-root .border-gray-800\/80,
+.adm-root .border-gray-800\/60,
+.adm-root .border-gray-700,
+.adm-root .border-gray-700\/60,
+.adm-root .border-slate-800,
+.adm-root .border-white\/5,
+.adm-root .border-white\/10,
+.adm-root .border-white\/15 {
+  border-color: var(--adm-border) !important;
+}
+
+.adm-root .border-amber-500\/20,
+.adm-root .border-amber-500\/25,
+.adm-root .border-amber-500\/30,
+.adm-root .border-amber-500\/35,
+.adm-root .border-amber-500\/40 {
+  border-color: var(--adm-border) !important;
+}
+
+.adm-root .divide-gray-800 > :not([hidden]) ~ :not([hidden]),
+.adm-root .divide-gray-800\/60 > :not([hidden]) ~ :not([hidden]),
+.adm-root .divide-white\/5 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--adm-border) !important;
+}
+
+/* Legacy text colors (preserving contrast on solid colored buttons) */
+.adm-root .text-gray-100,
+.adm-root .text-gray-200 {
+  color: var(--adm-text) !important;
+}
+
+.adm-root .text-gray-300 {
+  color: var(--adm-text) !important;
+}
+
+.adm-root .text-gray-400,
+.adm-root .text-gray-500,
+.adm-root .text-slate-400 {
+  color: var(--adm-text-muted) !important;
+}
+
+.adm-root .text-white:not(.adm-keep-white):not(.bg-rose-500):not(.bg-rose-600):not(.bg-red-600):not(.bg-emerald-600):not(.bg-emerald-500):not(.bg-blue-600):not(.bg-indigo-600):not(.bg-purple-600):not(.bg-amber-600) {
+  color: var(--adm-text) !important;
+}
+
+.adm-root .hover\:text-white:hover:not(.adm-keep-white):not(.hover\:bg-rose-500) {
+  color: var(--adm-text) !important;
+}
+
+/* Legacy amber / gold accents */
+.adm-root .text-amber-200,
+.adm-root .text-amber-200\/90,
+.adm-root .text-amber-300,
+.adm-root .text-amber-400,
+.adm-root .text-yellow-300,
+.adm-root .text-yellow-400 {
+  color: var(--adm-accent) !important;
+}
+
+.adm-root .gold-gradient-text {
+  background: none !important;
+  -webkit-background-clip: initial !important;
+  background-clip: initial !important;
+  -webkit-text-fill-color: var(--adm-accent) !important;
+  color: var(--adm-accent) !important;
+}
+
+.adm-root .bg-amber-500\/5,
+.adm-root .bg-amber-500\/8,
+.adm-root .bg-amber-500\/10,
+.adm-root .bg-amber-500\/15,
+.adm-root .bg-amber-500\/20 {
+  background-color: var(--adm-accent-soft) !important;
+}
+
+/* Solid amber gradient primary CTA buttons in legacy modules */
+.adm-root .from-amber-500,
+.adm-root .from-amber-400 {
+  background-image: none !important;
+  background-color: var(--adm-accent) !important;
+  color: var(--adm-accent-fg) !important;
+  border-color: var(--adm-accent) !important;
+}
+
+.adm-root .from-amber-500 *,
+.adm-root .from-amber-400 * {
+  color: var(--adm-accent-fg) !important;
+}
+
+/* Semantic tones for Light mode legibility */
+.adm-root[data-theme='light'] .text-emerald-300,
+.adm-root[data-theme='light'] .text-emerald-400,
+.adm-root[data-theme='light'] .text-green-400 {
+  color: var(--adm-success) !important;
+}
+
+.adm-root[data-theme='light'] .bg-emerald-500\/10,
+.adm-root[data-theme='light'] .bg-emerald-500\/15,
+.adm-root[data-theme='light'] .bg-emerald-500\/20 {
+  background-color: var(--adm-success-soft) !important;
+}
+
+.adm-root[data-theme='light'] .text-rose-300,
+.adm-root[data-theme='light'] .text-rose-400,
+.adm-root[data-theme='light'] .text-red-400 {
+  color: var(--adm-danger) !important;
+}
+
+.adm-root[data-theme='light'] .bg-rose-500\/10,
+.adm-root[data-theme='light'] .bg-rose-500\/15,
+.adm-root[data-theme='light'] .bg-rose-500\/20 {
+  background-color: var(--adm-danger-soft) !important;
+}
+
+.adm-root[data-theme='light'] .text-blue-300,
+.adm-root[data-theme='light'] .text-blue-400,
+.adm-root[data-theme='light'] .text-sky-300,
+.adm-root[data-theme='light'] .text-cyan-300,
+.adm-root[data-theme='light'] .text-cyan-400 {
+  color: #1D4E89 !important;
+}
+
+.adm-root[data-theme='light'] .text-purple-300,
+.adm-root[data-theme='light'] .text-purple-400,
+.adm-root[data-theme='light'] .text-indigo-300 {
+  color: #5B3A8A !important;
+}
+
+/* Flatten heavy glassmorphism, glow shadows & backdrop blurs */
+.adm-root .shadow-2xl,
+.adm-root .shadow-xl,
+.adm-root .shadow-lg {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06) !important;
+}
+
+.adm-root .backdrop-blur,
+.adm-root .backdrop-blur-sm,
+.adm-root .backdrop-blur-md,
+.adm-root .backdrop-blur-lg {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Keep modal overlays dark so dialogs stand out clearly in both Light and Dark modes */
+.adm-root .fixed.inset-0.bg-black\/85,
+.adm-root .fixed.inset-0.bg-black\/80,
+.adm-root .fixed.inset-0.bg-black\/75,
+.adm-root .fixed.inset-0.bg-black\/70,
+.adm-root .adm-modal-backdrop {
+  background-color: rgba(15, 16, 20, 0.65) !important;
+}

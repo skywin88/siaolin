@@ -1,0 +1,12 @@
+[Unit]
+Description=Run MeoPhim KKPhim Incremental Crawler every 20 minutes
+
+[Timer]
+OnCalendar=*:0/20
+OnBootSec=2min
+Persistent=true
+RandomizedDelaySec=15
+Unit=meophim-crawler.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,627 @@
+/* Self-hosted @font-face declarations are emitted in pages/_document.tsx using the same CDN origin as font preloads to prevent duplicate font downloads. */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-primary: #0B0E17;
+  color-scheme: dark;
+
+  /* Default Theme: MeoPhim Cinema / Default Brand */
+  --bg-page-rgb: 11 14 23;      /* màu đồng bộ toàn site */
+  --bg-page: #0B0E17;
+  --bg-base: #0B0E17;
+  --bg-surface: #141724;
+  --bg-elevated: #1C2033;
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --accent: #FF5500;
+  --accent-rgb: 255 85 0;
+
+  --bg-body: var(--bg-base);
+  --bg-secondary: #141724;
+  --bg-card: var(--bg-surface);
+  --bg-footer: #080A10;
+  --brand-primary: var(--accent);
+  --brand-hover: #FF7315;
+  --brand-secondary: #E50914;
+  --gradient-brand: linear-gradient(90deg, #FF5500 0%, #FF7315 100%);
+  --gradient-vip: linear-gradient(135deg, #FFD000 0%, #FF5500 100%);
+  --lucian-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --status-live: #E50914;
+  --status-free: #20232C;
+  --text-primary: #FFFFFF;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+  --border-brand: rgba(255, 85, 0, 0.65);
+
+  /* Legacy variables mapped to FPT Play tokens */
+  --glass-bg: #141724;
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --neon-red: #E50914;
+  --neon-cyan: #FF5500;
+  --neon-magenta: #FF7315;
+  --neon-purple: #FF7315;
+}
+
+html, body {
+  background-color: var(--bg-page, var(--bg-primary));
+  touch-action: pan-y pinch-zoom;
+}
+
+/* Triệt tiêu 100% tình trạng iOS Safari tự động phóng to màn hình khi bấm vào ô input */
+@media screen and (max-width: 768px) {
+  input[type="text"],
+  input[type="password"],
+  input[type="number"],
+  input[type="email"],
+  input[type="search"],
+  input[type="tel"],
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+html, body, #__next {
+  background-color: var(--bg-page, var(--bg-primary)) !important;
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    font-family: 'Be Vietnam Pro', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-page, var(--bg-primary)) !important;
+    color: #F8FAFC;
+    overflow-x: clip;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.28s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Chrome Autofill Override */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #0B0E17 inset !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+
+/* Custom Scrollbar - FPT Play Orange Gradient */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-base);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #FF5500 0%, #FF7315 100%);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #FF7315 0%, #FF5500 100%);
+}
+
+/* Custom Scrollbar for Dropdowns and Popovers */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+.custom-scrollbar::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 9999px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 9999px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--accent, #FF5500);
+}
+
+
+/* NProgress FPT Play Orange Bar */
+#nprogress .bar {
+  background: linear-gradient(90deg, #FF5500 0%, #FF7315 100%) !important;
+  height: 3px !important;
+  box-shadow: 0 0 12px rgba(255, 85, 0, 0.65) !important;
+}
+
+#nprogress .peg {
+  box-shadow: 0 0 14px #FF5500, 0 0 8px #FF7315 !important;
+}
+
+/* FPT Play Harmonized Card & Surface Classes */
+.glass {
+  background: var(--bg-surface, #141724);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.1));
+}
+
+.glass-card {
+  background: var(--bg-surface, #181A20);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+  transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.glass-card:hover {
+  background: var(--bg-elevated, #20232C);
+  border-color: rgba(255, 85, 0, 0.4);
+}
+
+.royal-glass {
+  background: var(--bg-surface, #181A20);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.85);
+}
+
+.luxury-surface-card {
+  background: var(--bg-surface, #181A20);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+  box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.75);
+}
+
+.gold-gradient-text {
+  background: linear-gradient(90deg, #FF5500 0%, #FF7315 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.gold-border-glow {
+  border: 1px solid rgba(255, 85, 0, 0.35);
+  box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.7);
+  transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gold-border-glow:hover {
+  border-color: rgba(255, 85, 0, 0.7);
+  box-shadow: 0 14px 32px -6px rgba(255, 85, 0, 0.25);
+}
+
+.luxury-ambient-spotlight {
+  background-image:
+    radial-gradient(ellipse 75% 45% at 50% 0%, rgba(255, 85, 0, 0.12), transparent 70%),
+    radial-gradient(ellipse 55% 40% at 85% 15%, rgba(229, 9, 20, 0.08), transparent 65%);
+}
+
+/* Background Subtle Glow */
+.bg-mesh {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 20% 15%, rgb(var(--accent-rgb, 255 94 26) / 0.08) 0%, transparent 55%),
+    radial-gradient(circle at 80% 85%, rgb(var(--accent-rgb, 255 94 26) / 0.04) 0%, transparent 50%);
+}
+
+/* Buttons & Accents */
+.neon-glow-btn {
+  box-shadow: 0 0 16px rgba(255, 85, 0, 0.4);
+}
+
+.neon-glow-btn:hover {
+  box-shadow: 0 0 24px rgba(255, 85, 0, 0.65);
+}
+
+.neon-glow-red {
+  box-shadow: 0 0 20px rgba(229, 9, 20, 0.4);
+}
+
+.neon-glow-red:hover {
+  box-shadow: 0 0 30px rgba(229, 9, 20, 0.7);
+}
+
+.neon-glow-cyan {
+  box-shadow: 0 0 16px rgba(255, 85, 0, 0.35);
+}
+
+.neon-glow-cyan:hover {
+  box-shadow: 0 0 24px rgba(255, 85, 0, 0.6);
+}
+
+.movie-card {
+  transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Equalizer Bars for Active Episode (GPU-composited scaleY) */
+@keyframes eqBar1 {
+  0%, 100% { transform: scaleY(0.25); }
+  50% { transform: scaleY(1); }
+}
+
+@keyframes eqBar2 {
+  0%, 100% { transform: scaleY(0.875); }
+  50% { transform: scaleY(0.375); }
+}
+
+@keyframes eqBar3 {
+  0%, 100% { transform: scaleY(0.5); }
+  50% { transform: scaleY(1); }
+}
+
+.eq-bar-1,
+.eq-bar-2,
+.eq-bar-3 {
+  height: 16px;
+  transform-origin: bottom;
+  will-change: transform;
+}
+
+.eq-bar-1 {
+  animation: eqBar1 0.8s ease-in-out infinite;
+}
+
+.eq-bar-2 {
+  animation: eqBar2 0.7s ease-in-out infinite;
+}
+
+.eq-bar-3 {
+  animation: eqBar3 0.9s ease-in-out infinite;
+}
+
+/* Hiệu ứng chữ chạy sống động từ trái sang phải (GPU-composited) */
+@keyframes marquee-ltr {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(100vw, 0, 0);
+  }
+}
+
+.animate-marquee-ltr {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  animation: marquee-ltr 22s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-ltr:hover {
+  animation-play-state: paused;
+}
+
+/* Keyframe animations for Kenburns, Radar Pulse, Shimmer Sweep */
+@keyframes kenburns {
+  0% {
+    transform: scale(1.04) translate(0, 0);
+  }
+  100% {
+    transform: scale(1.12) translate(-1%, -1%);
+  }
+}
+
+.animate-kenburns {
+  animation: kenburns 20s ease-out infinite alternate;
+}
+
+@keyframes radarPulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+
+.animate-radar-pulse {
+  animation: radarPulse 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.animate-shimmer-sweep {
+  animation: shimmerSweep 2.2s infinite;
+}
+
+/* Animations cho Mobile Drawer, Search Overlay & Chat Widget */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideRight {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes heroProgress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes hoverPortalIn {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.animate-fadeIn,
+.animate-fade-in {
+  animation: fadeIn 0.2s ease-out forwards;
+}
+
+.animate-slideRight {
+  animation: slideRight 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-fadeInUp {
+  animation: fadeInUp 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.player-overlay-gpu {
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  will-change: transform;
+}
+
+.protect-no-select {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar,
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar,
+  .scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .translate-z-0,
+  .gpu-accelerated {
+    will-change: transform, opacity;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .rail-cv {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 340px;
+  }
+
+  .hero-mobile-scrim-bottom {
+    background-image: linear-gradient(
+      to top,
+      var(--bg-base, #111111) 0%,
+      rgba(17, 17, 17, 0.85) 35%,
+      transparent 100%
+    );
+  }
+
+  @supports (background: color-mix(in srgb, red, transparent)) {
+    .hero-mobile-scrim-bottom {
+      background-image: linear-gradient(
+        to top,
+        var(--bg-base) 0%,
+        color-mix(in srgb, var(--bg-base) 85%, transparent) 35%,
+        transparent 100%
+      );
+    }
+  }
+}
+
+/* Cinema Glass Mode: dim top category bar (Tier 2) when Hero trailer is playing at top */
+@media (min-width: 1024px) {
+  html[data-cinema-glass="true"] nav[data-header-tier2="true"][data-at-top="true"]:not(:hover),
+  body:has([data-cinema-glass="true"]) nav[data-header-tier2="true"][data-at-top="true"]:not(:hover) {
+    opacity: 0.25;
+  }
+  nav[data-header-tier2="true"] {
+    transition: opacity 200ms ease-out, transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/* ======================================================== */
+/* HERO PROGRESS COUNTDOWN KEYFRAME (PURE GPU COMPOSITED)   */
+/* ======================================================== */
+@keyframes heroProgressCountdown {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+/* ======================================================== */
+/* MULTI-FORMAT AD ANIMATION PRESETS (GPU COMPOSITED)       */
+/* ======================================================== */
+/* GPU-optimized Glow Pulse: animates opacity on composited pseudo-element to avoid 60fps box-shadow repaints */
+.ad-glow-pulse {
+  position: relative;
+  border: 1.5px solid rgba(255, 94, 26, 0.6);
+  box-shadow: 0 0 8px rgba(255, 94, 26, 0.35);
+}
+
+.ad-glow-pulse::after {
+  content: '';
+  position: absolute;
+  inset: -1.5px;
+  border-radius: inherit;
+  box-shadow: 0 0 18px rgba(255, 94, 26, 0.85), inset 0 0 10px rgba(255, 94, 26, 0.4);
+  pointer-events: none;
+  animation: adGlowPulse 2.8s ease-in-out infinite;
+  will-change: opacity;
+  z-index: 1;
+}
+
+@keyframes adGlowPulse {
+  0%, 100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes adShimmerSweep {
+  0% {
+    transform: translate3d(-140%, 0, 0) rotate(25deg);
+  }
+  20%, 100% {
+    transform: translate3d(160%, 0, 0) rotate(25deg);
+  }
+}
+
+.ad-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.ad-shimmer::after {
+  content: '';
+  position: absolute;
+  top: -60%;
+  left: -60%;
+  width: 220%;
+  height: 220%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.03) 40%,
+    rgba(255, 255, 255, 0.28) 50%,
+    rgba(255, 255, 255, 0.03) 60%,
+    transparent 100%
+  );
+  animation: adShimmerSweep 4.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  pointer-events: none;
+  z-index: 5;
+  will-change: transform;
+}
+
+@keyframes adVibrateShake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  2% { transform: translate3d(-2px, 0, 0) rotate(-0.5deg); }
+  4% { transform: translate3d(2px, 0, 0) rotate(0.5deg); }
+  6% { transform: translate3d(-1.5px, 0, 0) rotate(-0.3deg); }
+  8% { transform: translate3d(1.5px, 0, 0) rotate(0.3deg); }
+  10% { transform: translate3d(0, 0, 0); }
+}
+
+.ad-shake {
+  animation: adVibrateShake 4.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.ad-hover-zoom {
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
+}
+
+.ad-hover-zoom:hover {
+  transform: scale(1.03);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .ad-glow-pulse::after,
+  .ad-shimmer::after,
+  .ad-shake,
+  .ad-glow-pulse {
+    animation: none !important;
+  }
+}
+
+/* ======================================================== */
+/* SMART TV (10-FOOT) D-PAD FOCUS, OVERSCAN & FALLBACKS     */
+/* ======================================================== */
+:focus-visible {
+  outline: 2px solid #ff9a3c;
+  outline-offset: 2px;
+}
+
+[data-tv="true"] {
+  --tv-safe-x: 3.5vw;
+  scroll-padding-inline: 80px;
+}
+
+[data-tv="true"] :focus-visible {
+  outline: 3px solid #ff9a3c !important;
+  outline-offset: 4px !important;
+  box-shadow: 0 0 0 6px rgba(255, 154, 60, 0.25);
+  border-radius: 8px;
+}
+
+/* Disable heavy GPU backdrop-blur on Smart TV WebViews for smooth 60fps over video */
+[data-tv="true"] .backdrop-blur-2xl,
+[data-tv="true"] .backdrop-blur-xl,
+[data-tv="true"] .backdrop-blur-md {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Keep full Desktop inline nav visible on DPR-scaled Smart TVs even if CSS width < 1024px */
+[data-tv="true"] header nav[aria-label="Điều hướng chính"] {
+  display: flex !important;
+}
+
+/* Older WebKit/Tizen/WebOS fallbacks */
+html,
+body {
+  overflow-x: hidden;
+}
+@supports (overflow-x: clip) {
+  html,
+  body {
+    overflow-x: clip;
+  }
+}

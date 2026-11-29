@@ -1,0 +1,16 @@
+# ==============================================================================
+# MeoPhim KKPhim Auto-Sync & Episode Audit Crontab (Ubuntu Linux)
+# Cài đặt:
+#   sudo touch /var/log/meophim_crawler.log /var/log/meophim_audit.log
+#   sudo chown $USER:$USER /var/log/meophim_crawler.log /var/log/meophim_audit.log
+#   crontab deploy/cron/crontab.txt
+# Thay /path/to/server và /path/to/venv bằng đường dẫn thực tế trên VPS.
+# ==============================================================================
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Đồng bộ phim mới & tập mới cho phim đang chiếu mỗi 20 phút (5 trang mới nhất)
+*/20 * * * * cd /path/to/server && /path/to/venv/bin/python manage.py crawl_kkphim_incremental --pages 5 >> /var/log/meophim_crawler.log 2>&1
+
+# Đối soát & vá 100% tập phim thiếu lúc 03:00 sáng hàng ngày
+0 3 * * * cd /path/to/server && /path/to/venv/bin/python manage.py audit_kkphim_episodes --limit 100 >> /var/log/meophim_audit.log 2>&1

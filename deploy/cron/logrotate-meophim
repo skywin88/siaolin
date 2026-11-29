@@ -1,0 +1,9 @@
+/var/log/meophim_crawler.log /var/log/meophim_audit.log {
+    daily
+    rotate 14
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+}

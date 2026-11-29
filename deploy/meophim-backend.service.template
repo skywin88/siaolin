@@ -1,0 +1,33 @@
+[Unit]
+Description=MeoPhim Gunicorn Backend Service (Ubuntu 24.04)
+After=network.target
+
+[Service]
+Type=notify
+User=${SERVICE_USER}
+Group=${SERVICE_USER}
+WorkingDirectory=${APP_DIR}/server
+EnvironmentFile=${APP_DIR}/server/.env
+ExecStart=${APP_DIR}/server/.venv/bin/gunicorn \
+    --workers 3 \
+    --threads 4 \
+    --worker-class gthread \
+    --max-requests 1000 \
+    --max-requests-jitter 100 \
+    --worker-tmp-dir /dev/shm \
+    --bind 127.0.0.1:8000 \
+    --timeout 120 \
+    --graceful-timeout 30 \
+    --keep-alive 5 \
+    --access-logfile - \
+    --error-logfile - \
+    server.wsgi:application
+ExecReload=/bin/kill -s HUP $MAINPID
+KillMode=mixed
+TimeoutStopSec=30
+Restart=always
+RestartSec=3s
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

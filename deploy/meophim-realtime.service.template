@@ -1,0 +1,27 @@
+[Unit]
+Description=MeoPhim Realtime WebSocket (Uvicorn ASGI) Service (Ubuntu 24.04)
+After=network.target
+
+[Service]
+Type=simple
+User=${SERVICE_USER}
+Group=${SERVICE_USER}
+WorkingDirectory=${APP_DIR}/server
+EnvironmentFile=${APP_DIR}/server/.env
+ExecStart=${APP_DIR}/server/.venv/bin/uvicorn \
+    server.asgi:application \
+    --host 127.0.0.1 \
+    --port 8001 \
+    --ws websockets \
+    --workers 2 \
+    --timeout-keep-alive 30 \
+    --limit-concurrency 10000 \
+    --backlog 4096
+KillMode=mixed
+TimeoutStopSec=30
+Restart=always
+RestartSec=3s
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Production & dev build output
+.next/
+out/
+build/
+dist/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Environment files, secrets & backups
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.sql
+*.sql.gz
+*.dump
+*.bak
+
+# Git & Editor files
+.git/
+.gitignore
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Diagnostic files
+.vercel
+tsconfig.tsbuildinfo

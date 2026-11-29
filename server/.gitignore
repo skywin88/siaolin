@@ -1,0 +1,22 @@
+# Environment & Secrets
+.env
+.env.*
+.env.local
+.env.production
+.env.production.local
+!.env.example
+.secret_key
+
+# Virtual Environments & Python Artifacts
+env/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Local DB & Logs
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+logs/
+*.log

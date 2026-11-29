@@ -1,0 +1,25 @@
+[Unit]
+Description=MeoPhim Hero Banner Video Processing Worker (FFmpeg & yt-dlp)
+After=network-online.target redis-server.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/path/to/server
+EnvironmentFile=-/path/to/server/.env
+ExecStart=/path/to/venv/bin/python manage.py run_hero_video_worker --interval 10
+Restart=always
+RestartSec=10s
+StandardOutput=append:/var/log/meophim_hero_worker.log
+StandardError=append:/var/log/meophim_hero_worker.log
+# Giảm ưu tiên CPU & I/O để FFmpeg không bao giờ làm chậm Nginx/Gunicorn
+Nice=15
+CPUSchedulingPolicy=other
+IOSchedulingClass=idle
+KillSignal=SIGTERM
+TimeoutStopSec=60s
+
+[Install]
+WantedBy=multi-user.target

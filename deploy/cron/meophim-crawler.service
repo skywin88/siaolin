@@ -1,0 +1,21 @@
+[Unit]
+Description=MeoPhim KKPhim Incremental Crawler Service
+After=network-online.target postgresql.service redis-server.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=www-data
+Group=www-data
+WorkingDirectory=/path/to/server
+EnvironmentFile=-/path/to/server/.env
+ExecStart=/path/to/venv/bin/python manage.py crawl_kkphim_incremental --pages 5
+StandardOutput=append:/var/log/meophim_crawler.log
+StandardError=append:/var/log/meophim_crawler.log
+TimeoutStartSec=15min
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=6
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,26 @@
+# ==============================================================================
+# ROBOTS.TXT - MEOPHIM ENTERPRISE
+# ==============================================================================
+User-agent: *
+Allow: /
+Allow: /loc-phim
+Allow: /movie/
+Allow: /about
+
+# Disallow Internal & Decoy Admin Routes
+Disallow: /admin
+Disallow: /admin/
+Disallow: /django-cp-core/
+Disallow: /api/admin-suite/
+Disallow: /api/users/
+Disallow: /actor
+Disallow: /actor/
+
+# Disallow User Auth & Profile Pages
+Disallow: /login
+Disallow: /register
+Disallow: /profile
+Disallow: /forgot-password
+
+# Sitemap Index for Crawlers
+Sitemap: https://meophim.vip/sitemap.xml

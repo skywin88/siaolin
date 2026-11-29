@@ -1,0 +1,21 @@
+[Unit]
+Description=MeoPhim KKPhim Episode Audit & Auto-Heal Service
+After=network-online.target postgresql.service redis-server.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=www-data
+Group=www-data
+WorkingDirectory=/path/to/server
+EnvironmentFile=-/path/to/server/.env
+ExecStart=/path/to/venv/bin/python manage.py audit_kkphim_episodes --limit 100
+StandardOutput=append:/var/log/meophim_audit.log
+StandardError=append:/var/log/meophim_audit.log
+TimeoutStartSec=45min
+Nice=12
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+
+[Install]
+WantedBy=multi-user.target

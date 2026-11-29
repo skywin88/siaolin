@@ -1,0 +1,362 @@
+# ==============================================================================
+# MeoPhim Production Nginx Virtual Host Template
+# Parameter: ${DOMAIN}
+# Usage:
+#   DOMAIN="example.com" DOMAIN_SLUG="example_com" envsubst '${DOMAIN} ${DOMAIN_SLUG}' < nginx/site.conf.template > /etc/nginx/sites-available/${DOMAIN}.conf
+# ==============================================================================
+
+# 1. UPSTREAMS
+upstream django_backend_${DOMAIN_SLUG} {
+    server 127.0.0.1:8000;
+    keepalive 32;
+}
+
+upstream backend_upstream {
+    server 127.0.0.1:8000;
+    keepalive 32;
+}
+
+upstream nextjs_frontend_${DOMAIN_SLUG} {
+    server 127.0.0.1:3000;
+    keepalive 32;
+}
+
+# ==============================================================================
+# Reverse Proxy Disk Cache Zones (SSD Edge Caching for Bare-Metal Deployments)
+# ==============================================================================
+proxy_cache_path /var/cache/nginx/cdn_images
+    levels=1:2
+    keys_zone=cdn_img_cache:32m
+    max_size=10g
+    inactive=30d
+    use_temp_path=off;
+
+proxy_cache_path /var/cache/nginx/cdn_hls
+    levels=1:2
+    keys_zone=cdn_hls_cache:64m
+    max_size=20g
+    inactive=24h
+    use_temp_path=off;
+
+# 2. HTTP -> HTTPS REDIRECT & ACME CHALLENGE
+server {
+    listen 80;
+    listen [::]:80;
+    server_name ${DOMAIN} www.${DOMAIN} cdn.${DOMAIN};
+
+    server_tokens off;
+    autoindex off;
+
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+        allow all;
+    }
+
+    # Block dotfiles (except /.well-known) & sensitive files
+    location ~ /\.(?!well-known) {
+        deny all;
+        return 404;
+    }
+
+    location ~* /(package\.json|package-lock\.json|yarn\.lock|tsconfig\.json|next\.config\.js|ecosystem\.config\.js|docker-compose\.yml|README\.md)$ {
+        deny all;
+        return 404;
+    }
+
+    location ~* \.(map|sqlite3|db|sql|gz|env|git|py|pyc|sh|ini|log|bak|ts|tsx|yml|yaml|lock)$ {
+        deny all;
+        return 404;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+# 3. MAIN WEB APPLICATION (Next.js + Django APIs)
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name ${DOMAIN} www.${DOMAIN};
+
+    server_tokens off;
+    autoindex off;
+    client_max_body_size 50M;
+
+    # SSL Configuration (Let's Encrypt or Cloudflare Origin Cert)
+    ssl_certificate /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers HIGH:!aNULL:!MD5;
+    ssl_prefer_server_ciphers on;
+    ssl_session_cache shared:SSL:20m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets off;
+
+    # Security Headers
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-XSS-Protection "1; mode=block" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    # Proxy buffers
+    proxy_buffer_size 128k;
+    proxy_buffers 4 256k;
+    proxy_busy_buffers_size 256k;
+
+    # Hardening: Block dotfiles (except /.well-known) & exact sensitive filenames
+    location ~ /\.(?!well-known) {
+        deny all;
+        return 404;
+    }
+
+    location ~* /(package\.json|package-lock\.json|yarn\.lock|tsconfig\.json|next\.config\.js|ecosystem\.config\.js|docker-compose\.yml|README\.md)$ {
+        deny all;
+        return 404;
+    }
+
+    # 3a. Health checks (Never cached, fast timeout)
+    location ~ ^/(api/)?healthz?/?$ {
+        proxy_pass http://django_backend_${DOMAIN_SLUG};
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_connect_timeout 3s;
+        proxy_read_timeout 10s;
+    }
+
+    # 3b0. Media Delivery & Video Streaming (^~ ensures precedence over regex deny rules)
+    location ^~ /media/ {
+        proxy_pass http://backend_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_force_ranges on;
+        proxy_connect_timeout 5s;
+        proxy_send_timeout 60s;
+        proxy_read_timeout 60s;
+
+        expires 30d;
+        add_header Cache-Control "public, max-age=2592000, no-transform, stale-while-revalidate=86400" always;
+        add_header 'Access-Control-Allow-Origin' '*' always;
+        add_header 'Access-Control-Allow-Methods' 'GET, HEAD, OPTIONS' always;
+        add_header 'Access-Control-Allow-Headers' 'DNT,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization' always;
+        add_header 'Access-Control-Expose-Headers' 'Content-Length,Content-Range,Accept-Ranges' always;
+    }
+
+    # 3b1. Video & HLS Streaming Proxy (/px/, /api/v1/stream/, /static/hls/)
+    location ~ ^/(px|api/v1/stream|static/hls)/ {
+        proxy_pass http://backend_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_force_ranges on;
+        proxy_buffering on;
+        proxy_buffers 8 256k;
+        proxy_buffer_size 128k;
+        proxy_max_temp_file_size 64m;
+        proxy_connect_timeout 5s;
+        proxy_send_timeout 60s;
+        proxy_read_timeout 60s;
+
+        proxy_cache cdn_hls_cache;
+        proxy_cache_key "$scheme$proxy_host$uri$is_args$args";
+        proxy_cache_valid 200 24h;
+        proxy_cache_valid 404 10s;
+        proxy_cache_use_stale error timeout invalid_header updating http_500 http_502 http_503 http_504;
+        proxy_cache_lock on;
+        proxy_cache_lock_timeout 10s;
+        proxy_ignore_headers Set-Cookie Cache-Control Expires X-Accel-Expires X-Accel-Buffering;
+
+        add_header 'Access-Control-Allow-Origin' '*' always;
+        add_header 'Access-Control-Allow-Methods' 'GET, HEAD, OPTIONS' always;
+        add_header 'Access-Control-Allow-Headers' 'DNT,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization' always;
+        add_header 'Access-Control-Expose-Headers' 'Content-Length,Content-Range' always;
+        add_header X-Cache-Status $upstream_cache_status always;
+    }
+
+    # Hardening: Block source maps, sensitive config & source files (placed after HLS .ts stream routes)
+    location ~* \.(map|sqlite3|db|sql|gz|env|git|py|pyc|sh|ini|log|bak|ts|tsx|yml|yaml|lock)$ {
+        deny all;
+        return 404;
+    }
+
+    # 3b1b. Hero Banner Video & Media upload endpoint (allows large MP4/WebM uploads up to 200MB)
+    location ~ ^/api/(admin|admin-suite)/hero-banners/[^/]+/upload-video/?$ {
+        client_max_body_size 250M;
+        proxy_request_buffering off;
+        proxy_pass http://django_backend_${DOMAIN_SLUG};
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_connect_timeout 10s;
+        proxy_send_timeout 300s;
+        proxy_read_timeout 300s;
+    }
+
+    # 3b. Django Backend API & Admin Routes
+    location ~ ^/(api|django-cp-core|secret-admin|px)/ {
+        client_max_body_size 250M;
+        proxy_request_buffering off;
+        proxy_pass http://django_backend_${DOMAIN_SLUG};
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_connect_timeout 5s;
+        proxy_send_timeout 60s;
+        proxy_read_timeout 60s;
+    }
+
+    # 3c. Next.js Frontend (SSR, ISR, Static Pages)
+    location / {
+        proxy_pass http://nextjs_frontend_${DOMAIN_SLUG};
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_connect_timeout 5s;
+        proxy_send_timeout 60s;
+        proxy_read_timeout 60s;
+    }
+}
+
+# 4. SINGLE-CDN SUBDOMAIN (Images, HLS proxy, Static assets)
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name cdn.${DOMAIN};
+
+    server_tokens off;
+    autoindex off;
+    client_max_body_size 50M;
+
+    ssl_certificate /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers HIGH:!aNULL:!MD5;
+    ssl_prefer_server_ciphers on;
+
+    # Universal CORS Headers for CDN
+    add_header Access-Control-Allow-Origin "*" always;
+    add_header Access-Control-Allow-Methods "GET, HEAD, OPTIONS" always;
+    add_header Access-Control-Allow-Headers "Range, Origin, Accept, Content-Type" always;
+    add_header Access-Control-Expose-Headers "Content-Length, Content-Range, Accept-Ranges, ETag" always;
+
+    # Proxy buffers
+    proxy_buffer_size 128k;
+    proxy_buffers 4 256k;
+    proxy_busy_buffers_size 256k;
+
+    # Hardening: Block dotfiles (except /.well-known) & exact sensitive filenames
+    location ~ /\.(?!well-known) {
+        deny all;
+        return 404;
+    }
+
+    location ~* /(package\.json|package-lock\.json|yarn\.lock|tsconfig\.json|next\.config\.js|ecosystem\.config\.js|docker-compose\.yml|README\.md)$ {
+        deny all;
+        return 404;
+    }
+
+    # Static next assets
+    location ^~ /_next/static/ {
+        proxy_pass http://nextjs_frontend_${DOMAIN_SLUG};
+        proxy_http_version 1.1;
+        proxy_set_header Host ${DOMAIN};
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        add_header Access-Control-Allow-Origin "*";
+    }
+
+    # Proxy routes for images and HLS streaming
+    location ~ ^/(px|media|images)/ {
+        proxy_pass http://backend_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host ${DOMAIN};
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_force_ranges on;
+        proxy_buffering on;
+        proxy_buffers 8 256k;
+        proxy_buffer_size 128k;
+        proxy_max_temp_file_size 64m;
+
+        proxy_cache cdn_hls_cache;
+        proxy_cache_key "$scheme$proxy_host$uri$is_args$args";
+        proxy_cache_valid 200 24h;
+        proxy_cache_valid 404 10s;
+        proxy_cache_use_stale error timeout invalid_header updating http_500 http_502 http_503 http_504;
+        proxy_cache_lock on;
+        proxy_cache_lock_timeout 10s;
+        proxy_ignore_headers Set-Cookie Cache-Control Expires X-Accel-Expires X-Accel-Buffering;
+
+        add_header Cache-Control "public, max-age=2592000, no-transform, stale-while-revalidate=86400" always;
+        add_header 'Access-Control-Allow-Origin' '*' always;
+        add_header 'Access-Control-Allow-Methods' 'GET, HEAD, OPTIONS' always;
+        add_header 'Access-Control-Allow-Headers' 'DNT,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization' always;
+        add_header 'Access-Control-Expose-Headers' 'Content-Length,Content-Range,Accept-Ranges' always;
+        add_header X-Cache-Status $upstream_cache_status always;
+    }
+
+    # Video & HLS Streaming Proxy (/api/v1/stream/, /static/hls/)
+    location ~ ^/(api/v1/stream|static/hls)/ {
+        proxy_pass http://backend_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host ${DOMAIN};
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_force_ranges on;
+        proxy_buffering on;
+        proxy_buffers 8 256k;
+        proxy_buffer_size 128k;
+        proxy_max_temp_file_size 64m;
+
+        proxy_cache cdn_hls_cache;
+        proxy_cache_key "$scheme$proxy_host$uri$is_args$args";
+        proxy_cache_valid 200 24h;
+        proxy_cache_valid 404 10s;
+        proxy_cache_use_stale error timeout invalid_header updating http_500 http_502 http_503 http_504;
+        proxy_cache_lock on;
+        proxy_cache_lock_timeout 10s;
+        proxy_ignore_headers Set-Cookie Cache-Control Expires X-Accel-Expires X-Accel-Buffering;
+
+        add_header 'Access-Control-Allow-Origin' '*' always;
+        add_header 'Access-Control-Allow-Methods' 'GET, HEAD, OPTIONS' always;
+        add_header 'Access-Control-Allow-Headers' 'DNT,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization' always;
+        add_header 'Access-Control-Expose-Headers' 'Content-Length,Content-Range' always;
+        add_header X-Cache-Status $upstream_cache_status always;
+    }
+
+    # Hardening: Block source maps, sensitive config & source files (placed after HLS .ts stream routes)
+    location ~* \.(map|sqlite3|db|sql|gz|env|git|py|pyc|sh|ini|log|bak|ts|tsx|yml|yaml|lock)$ {
+        deny all;
+        return 404;
+    }
+
+    location / {
+        proxy_pass http://nextjs_frontend_${DOMAIN_SLUG};
+        proxy_http_version 1.1;
+        proxy_set_header Host ${DOMAIN};
+        add_header Access-Control-Allow-Origin "*";
+    }
+}

@@ -1,0 +1,19 @@
+[Unit]
+Description=MeoPhim Hero Banner HD Quality Auto-Scanner Batch
+After=network.target local-fs.target
+
+[Service]
+Type=oneshot
+User=www-data
+Group=www-data
+UMask=0002
+WorkingDirectory=/var/www/meophim/server
+EnvironmentFile=-/var/www/meophim/.env
+EnvironmentFile=-/var/www/meophim/server/.env
+Environment="PYTHONIOENCODING=utf-8"
+ExecStart=/var/www/meophim/server/.venv/bin/python manage.py scan_hero_quality --auto-batch 40
+TimeoutStartSec=540
+StandardOutput=journal
+StandardError=journal
+Nice=19
+CPUSchedulingPolicy=idle

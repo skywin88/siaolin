@@ -1,0 +1,28 @@
+{
+  "name": "MeoPhim - Xem Phim Online Hay Chất Lượng Cao",
+  "short_name": "MeoPhim",
+  "description": "Nền tảng xem phim trực tuyến độ nét cao, phụ đề vietsub nhanh nhất với kho phim đa dạng cập nhật liên tục.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d1017",
+  "theme_color": "#0d1017",
+  "icons": [
+    {
+      "src": "/branding/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/branding/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/branding/meo-avatar.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
